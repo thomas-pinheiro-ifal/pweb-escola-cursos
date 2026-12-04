@@ -11,7 +11,7 @@ const turmasRepository = new TurmasRepositoryPrisma();
 const alunosRepository = new AlunosRepositoryPrisma(); 
 const matriculasRepository = new MatriculasRepositoryPrisma(); 
 
-const service = new MatriculasService(turmasRepository, alunosRepository, matriculasRepository);
+const service = new MatriculasService(matriculasRepository, alunosRepository, turmasRepository);
 const controller = new MatriculasController(service);
 
 

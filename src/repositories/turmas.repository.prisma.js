@@ -6,6 +6,14 @@ export class TurmasRepositoryPrisma {
         // include: traz o CURSO de cada turma (senão, viria só o cursoId — um número).
         return prisma.turma.findMany({ orderBy: { id: "asc" }, include: { curso: true } });
     }
+    async buscarPorId(id) {
+        return prisma.turma.findUnique({
+            where: { id },
+            include: {
+                curso: true, matriculas: true
+            }
+        });
+    }
     async buscarPorCodigoSemestre(codigo, semestre) {
         // o par (codigo, semestre) é único -> vira uma chave composta no Prisma.
         return prisma.turma.findUnique({ where: { codigo_semestre: { codigo, semestre } } });

@@ -16,6 +16,6 @@ const controller = new TurmasController(service);
 const router = Router();
 router.get("/", controller.listar);
 router.post("/", validarCriacaoTurma, controller.criar);
-router.get("/:id/alunos", controller.listar);
+router.get("/:id/alunos", controller.listarAlunos);
 
 export { router as turmasRouter }; 
