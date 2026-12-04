@@ -1,0 +1,34 @@
+generator client{
+    provider = "prisma-client-js"
+}
+
+datasource db{
+    provider = "sqlite"
+    url      = env("DATABASE_URL")
+}
+
+model Curso {
+    id Int @id @default(autoincrement())
+    nome String @unique
+    cargaHoraria Int @map("carga_horaria") 
+    nivel String
+    preco Float
+    ativo Boolean @default(true)
+    turmas Turma[] //um curso tem muitas turmas
+    @@map("cursos") 
+}
+
+
+model Turma {
+    id Int @id @default(autoincrement())
+    codigo String
+    semestre String
+    vagas Int
+    cursoId Int @map("curso_id")
+    
+    // Lado N do 1-N: a Turma pertence a um Curso. A FK (cursoId) mora AQUI.
+    curso Curso @relation(fields: [cursoId], references: [id])
+    
+    @@unique([codigo, semestre]) // não existem duas turmas com mesmo código no mesmo semestre
+    @@map("turmas")
+}

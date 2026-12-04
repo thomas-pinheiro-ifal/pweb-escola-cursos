@@ -1,41 +1,47 @@
 const NIVEIS = ["BASICO", "INTERMEDIARIO", "AVANCADO"];
 
 export function validarCurso(req, res, next) {
-  // Tiramos os campos do corpo. (req.body existe porque há express.json() no server.)
-  const { nome, cargaHoraria, nivel, preco, ativo } = req.body;
-  // Juntamos TODOS os erros numa lista — é melhor UX avisar tudo de uma vez.
-  const erros = [];
-  // nome: texto de 3 a 80 caracteres (trim p/ não aceitar só espaços).
-  if (
-    typeof nome !== "string" ||
-    nome.trim().length < 3 ||
-    nome.trim().length > 80
-  ) {
-    erros.push("nome deve ser texto de 3 a 80 caracteres");
-  }
-  // cargaHoraria: INTEIRO entre 20 e 400.
-  if (
-    !Number.isInteger(cargaHoraria) ||
-    cargaHoraria < 20 ||
-    cargaHoraria > 400
-  ) {
-    erros.push("cargaHoraria deve ser um inteiro entre 20 e 400");
-  }
-  // nivel: tem de estar no enum.
-  if (!NIVEIS.includes(nivel)) {
-    erros.push(`nivel deve ser um de: ${NIVEIS.join(", ")}`);
-  }
-  // preco: número >= 0 (0 é permitido na ENTRADA; "ativo com preço 0" é REGRA, vem no E5).
-  if (typeof preco !== "number" || Number.isNaN(preco) || preco < 0) {
-    erros.push("preco deve ser um número maior ou igual a 0");
-  }
-  // ativo: booleano de verdade (true/false), não a string "true".
-  if (typeof ativo !== "boolean") {
-    erros.push("ativo deve ser true ou false");
-  }
-  // Tem erro? Barra aqui com 400 e a lista. O handler nem é chamado.
-  if (erros.length > 0) {
-    return res.status(400).json({ erros });
-  }
-  next();
+    // Tiramos os campos do corpo. (req.body existe porque há express.json() no server.)
+    const { nome, cargaHoraria, nivel, preco, ativo } = req.body;
+    // Juntamos TODOS os erros numa lista — é melhor UX avisar tudo de uma vez.
+    const erros = [];
+    // nome: texto de 3 a 80 caracteres (trim p/ não aceitar só espaços).
+    if (typeof nome !== "string" || nome.trim().length < 3 || nome.trim().length > 80) {
+        erros.push("nome deve ser texto de 3 a 80 caracteres");
+    }
+    // cargaHoraria: INTEIRO entre 20 e 400.
+    if (!Number.isInteger(cargaHoraria) || cargaHoraria < 20 || cargaHoraria > 400) {
+        erros.push("cargaHoraria deve ser um inteiro entre 20 e 400");
+    }
+    // nivel: tem de estar no enum.
+    if (!NIVEIS.includes(nivel)) {
+        erros.push(`nivel deve ser um de: ${NIVEIS.join(", ")}`);
+    }
+    // preco: número >= 0 (0 é permitido na ENTRADA; "ativo com preço 0" é REGRA, vem no E5).
+    if (typeof preco !== "number" || Number.isNaN(preco) || preco < 0) {
+        erros.push("preco deve ser um número maior ou igual a 0");
+    }
+    // ativo: booleano de verdade (true/false), não a string "true".
+    if (typeof ativo !== "boolean") {
+        erros.push("ativo deve ser true ou false");
+    }
+    // Tem erro? Barra aqui com 400 e a lista. O handler nem é chamado.
+    if (erros.length > 0) {
+        return res.status(400).json({ erros });
+    }
+    next();
+}
+
+const CODIGO = /^[A-Z]{2,4}-\d{3}$/; 
+const SEMESTRE = /^\d{4}\.[12]$/; // ex.: POO-101
+// ex.: 2026.1
+export function validarCriacaoTurma(req, res, next) {
+    const { codigo, semestre, vagas, cursoId } = req.body;
+    const erros = [];
+    if (typeof codigo !== "string" || !CODIGO.test(codigo)) erros.push("codigo deve seguir o formato AA-000(ex.: POO - 101)");
+    if (typeof semestre !== "string" || !SEMESTRE.test(semestre)) erros.push("semestre deve seguir o formato AAAA.N(ex.: 2026.1)");
+    if (!Number.isInteger(vagas) || vagas < 1 || vagas > 60) erros.push("vagas deve ser um inteiro entre 1 e 60");
+    if (!Number.isInteger(cursoId) || cursoId < 1) erros.push("cursoId deve ser um inteiro válido");
+    if (erros.length > 0) return res.status(400).json({ erros });
+    next();
 }
