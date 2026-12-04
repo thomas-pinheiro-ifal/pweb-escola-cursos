@@ -29,6 +29,31 @@ model Turma {
     // Lado N do 1-N: a Turma pertence a um Curso. A FK (cursoId) mora AQUI.
     curso Curso @relation(fields: [cursoId], references: [id])
     
+    matriculas Matricula[]
+    
     @@unique([codigo, semestre]) // não existem duas turmas com mesmo código no mesmo semestre
     @@map("turmas")
+}
+
+model Aluno {
+    id Int @id @default(autoincrement())
+    nome String
+    email String @unique
+    matricula String @unique
+    dataNascimento DateTime @map("data_nascimento")
+    matriculas Matricula[] // lado "muitos"
+    @@map("alunos")
+}
+
+model Matricula {
+    id Int @id @default(autoincrement())
+    alunoId Int @map("aluno_id")
+    turmaId Int @map("turma_id")
+    nota Float? // atributo da junção (opcional)
+    situacao String @default("CURSANDO") // CURSANDO | APROVADO | REPROVADO |    TRANCADO
+    dataMatricula DateTime @default(now()) @map("data_matricula")
+    aluno Aluno @relation(fields: [alunoId], references: [id]) // 1-N    (Aluno→Matricula)
+    turma Turma @relation(fields: [turmaId], references: [id]) // 1-N    (Turma→Matricula)
+    @@unique([alunoId, turmaId]) // o mesmo aluno não entra duas vezes na mesma turma
+    @@map("matriculas")
 }
